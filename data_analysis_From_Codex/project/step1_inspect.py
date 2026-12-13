@@ -15,7 +15,7 @@ from pathlib import Path
 import pandas as pd
 
 # ---------------------------------------------------------------- 路径
-ROOT = Path(__file__).resolve().parents[1]          # data_analysis/
+ROOT = Path(__file__).resolve().parents[1]          # data_analysis_From_Codex/
 DATA = ROOT / "data"
 OUT = Path(__file__).resolve().parent / "output"
 OUT.mkdir(exist_ok=True)

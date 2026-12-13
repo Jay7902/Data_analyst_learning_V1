@@ -4,7 +4,7 @@ analysis_1.py —— 阶段 M2 ~ M5（这里是你写的地方）
 用法：先跑一次，看自己做到哪一步了：
 
     & "C:\\Users\\等天黑\\AppData\\Local\\Programs\\Python\\Python310\\python.exe"
-    "C:\\Users\\等天黑\\Desktop\\Python_learning\\data_analysis\\project\\analysis_1.py"
+    "C:\\Users\\等天黑\\Desktop\\Python_learning\\data_analysis_From_Codex\\project\\analysis_1.py"
 
 每个函数都是一个 TODO。写之前先看它的"验收标准"，写完再运行，
 检查输出文件和验收标准对不对得上。写完一版发我，我改。
