@@ -123,10 +123,4 @@ orders["profit"] = (orders["unit_price"] * (1 - orders["discount_rate"]) - cost)
 
 ## 7. 生成与复现
 
-全部数据由 `tools\make_data.py` 生成，随机种子固定为 20261110：
-
-```powershell
-& "C:\Users\等天黑\AppData\Local\Programs\Python\Python310\python.exe" "C:\Users\等天黑\Desktop\Python_learning\data_analysis\tools\make_data.py"
-```
-
-每次运行结果完全一致。所以网上找不到"标准答案"，但你自己跑两遍能对上，说明你的计算没错。
+全部数据由 `tools\make_data.py` 生成，随机种子固定为 20261110
