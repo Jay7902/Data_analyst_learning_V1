@@ -1,118 +1,224 @@
-# Python 数据分析 · 学习与实战记录
+# 📊 数据分析项目集 · 商城经营分析 & 城市天气可视化
 
-> 一份从零基础到大一统练习的数据分析成长记录：**11 个 Jupyter 练习 + 2 个独立数据清洗案例 + 1 个电商经营分析项目**。
-> 目标岗位：**数据分析师**。所有代码均可运行，所有数据口径均有出处。
+> `Data_analysis` 目录下的两个端到端数据分析项目：
+> ① **线上商城年度经营数据分析**（pandas 业务分析：数据清洗 → KPI 指标体系 → RFM / ABC 客户与品类分层 → 流量转化）；
+> ② **城市天气数据可视化分析**（Matplotlib 3×3 九宫格：9 种图型、9 个子图，对比福州 / 上海 / 北京三城全年气候）。
 
----
-
-## 一、这个仓库是什么
-
-
-- **基础三件套**：NumPy → Pandas → Matplotlib，每块都有独立练习笔记；
-- **数据清洗**：两个真实结构的问题数据集，从脏表清洗到可直接分析的结果表；
-- **分析项目**：一份 4200 笔订单的模拟电商数据，按"数据体检 → 指标体系 → 用户分层 → 商品流量 → 结论"五阶段推进。
-
-**数据均为公开数据集或脚本模拟生成，不含任何真实公司业务数据。**
+`Python 3` · `pandas` · `NumPy` · `Matplotlib` · `Jupyter Notebook` · `CSV`
 
 ---
 
-## 二、目录结构
+## 🗂️ 项目一览
 
-```
-Python_learning/
-├── Data_Analyst_learning_Project/     # 我的练习主体
-│   ├── Numpy/                         # NumPy 四篇笔记
-│   ├── Pandas/                        # Pandas 两篇笔记
-│   ├── Matplotlib/
-│   │   ├── plt_practice1/             # 基础绘图练习
-│   │   └── weather_for_plt/           # 3×3 九宫格进阶练习 + 成图
-│   └── data_analysis/
-│       ├── student_clean/             # 学生成绩脏数据清洗及结果
-│       └── Titanic_clean/             # 泰坦尼克数据清洗及结果
-├── titanic/                           # Kaggle 原始数据
-├── data_analysis_From_Codex/          # Codex生成的教学脚本与分析骨架
-│   ├── lessons/                       # 五节课教学脚本 l1~l5
-│   ├── project/                       # 电商分析项目（骨架）
-│   ├── tools/                         # 模拟数据生成器
-│   ├── data/                          # 练习数据与数据字典
-│   └── output/                        # 运行产物（图表、清洗表）
-├── Excel练习.xlsx                      # Excel 函数与透视表练习
-└── README.md
-```
+| # | 项目 | 目录 | 数据规模 | 核心方法 | 成果文件 |
+|---|---|---|---|---|---|
+| 1 | 线上商城年度经营数据分析 | `Mall_data_analysis/` | 4,200 笔订单、800 名客户、30 个商品、366 天流量 | 清洗、透视聚合、环比、RFM 打分、qcut 分层、ABC 分类、转化率 | 9 个结果 CSV（明细 + KPI）+ `Analysis_mall.ipynb` |
+| 2 | 城市天气数据可视化分析 | `weather_for_plt/` | 3 城 × 366 天 = 1,098 行 × 28 列 | 日期解析、按月/季聚合、`pivot_table`、9 种 Matplotlib 图型 | `各城市天气参数统计图.png`（3×3 九宫格）+ `plt_weather.ipynb` |
 
 ---
 
-## 三、代码来源说明
+# 项目一 · 线上商城年度经营数据分析
 
-这个仓库里的内容**分两类来源**，
-下面逐目录标注，用于判断哪些是我写的、哪些是 AI 辅助生成的。
+## 项目简介
 
-### 由我编写
+以一家会员制线上商城 2024 年全年数据为对象（6 大品类、30 个 SKU、天猫 / 京东 / 抖音 / 私域 4 个渠道），完成从原始数据清洗到经营指标、客户价值、品类结构与流量转化的完整分析，并把每一步的中间结果与 KPI 结果落盘为可复用的 CSV。
 
-| 路径 | 内容 | 说明 |
-|---|---|---|
-| `Data_Analyst_learning_Project/Numpy/*.ipynb` | NumPy 四天笔记 | 数组创建、`ndarray` 运算与广播、数学/比较/排序函数 |
-| `Data_Analyst_learning_Project/Pandas/*.ipynb` | Pandas 两天笔记 | `Series` 与 `DataFrame` 的索引、筛选、增列、排序 |
-| `.../Matplotlib/plt_practice1/Matplotlib_1.ipynb` | 基础绘图练习 | 折线、柱状、散点、直方图与中文显示 |
-| `.../Matplotlib/weather_for_plt/plt_weather.ipynb` | 九宫格进阶练习 | 3×3 组合图，产出「各城市天气参数统计图」 |
-| `.../data_analysis/student_clean/data_clean_student.ipynb` | 学生成绩清洗 | 去重、字符串清洗、分数类型转换、异常值处理、描述性统计 |
-| `.../data_analysis/Titanic_clean/data_clean_titanic.ipynb` | 泰坦尼克清洗 | 缺失值填充、姓名拆分、无用列剔除、结果落盘 |
-| `titanic/titanic_clean.csv` | 清洗结果 | 上述 notebook 的输出 |
-| `Excel练习.xlsx` | Excel 练习 | 常用函数、数据透视表 |
-
-### 由 Codex（AI 编程助手）生成
-
-| 路径 | 内容 | 我做了什么 |
-|---|---|---|
-| `data_analysis_From_Codex/README.md` | 五节课学习路线说明 | 按路线逐课学习并完成练习 |
-| `data_analysis_From_Codex/lessons/l1~l5*.py` | NumPy / Pandas / 清洗 / 分组 / 可视化五节课脚本 | 逐节运行、改参数、验证理解 |
-| `data_analysis_From_Codex/tools/make_data.py` | 模拟电商数据生成器（4200 订单 / 800 客户 / 30 SKU） | 仅运行，未改动 |
-| `data_analysis_From_Codex/project/README.md` | 项目章程：五阶段任务与验收标准 | 作为实施依据 |
-| `data_analysis_From_Codex/project/step1_inspect.py` | M1 数据体检与清洗脚本 | 跑通、核对行数与 GMV 口径 |
-| `data_analysis_From_Codex/project/analysis_1.py` | M2~M5 骨架（带验收标准与 TODO） | 我正在按骨架实现 |
-| `data_analysis_From_Codex/data/*.csv`、`data_dictionary.md` | 练习数据与字段口径字典 | 阅读并使用 |
-| `Data_Analyst_learning_Project/data_for_learning/*` | 同上数据的副本 | 用于清洗练习 |
-| `.../Matplotlib/weather_for_plt/generate_weather_data.py`、`README.md` | 模拟天气数据与说明 | 用其数据完成绘图练习 |
-| `data_analysis_From_Codex/output/*` | 脚本运行产物（图表、`clean_orders.csv`、数据体检报告） | 运行生成 |
-
-### 关于 AI 辅助的说明
-
-我把 AI 用在三件事上：**搭建教学脚手架、生成模拟数据、审阅我的代码**。核心的数据清洗逻辑、图表配置和逐步实现都是我自己动手写的——这也是我在面试中愿意主动说明的部分：会用工具，也能判断工具给的东西对不对。
-
----
-
-## 四、能力与证据对照
-
-| 面试常考能力 | 我的证据 | 具体体现 |
-|---|---|---|
-| 数据读取与结构探查 | 两个清洗 notebook | `shape` / `dtypes` / `isnull().sum()` / `duplicated()` 的固定体检流程 |
-| 缺失值处理 | Titanic 清洗 | 按分布选择均值填充 `Age`，并理解均值/中位数的取舍 |
-| 脏字符串清洗 | 学生成绩清洗 | `str.strip()` 统一大小写、`replace("分","")`、`to_numeric(errors="coerce")` |
-| 去重与主键约束 | 学生成绩清洗 | `drop_duplicates(subset=["student_id"], keep="first")` |
-| 特征派生 | Titanic 清洗 | 从 `Name` 拆分姓氏与称谓、剔除 `Ticket` / `Cabin` 等低信息列 |
-| 探索性统计 | 学生成绩清洗 | `describe()` 转置输出可直接进报告的统计表 |
-| 可视化表达 | Matplotlib 两个 notebook | 单图与 3×3 组合图，含中文标签与导出 |
-| 指标体系 | 电商项目 M1 | GMV 口径（仅"已完成"订单）、订单数、有效客户数 |
-| 业务分析框架 | 电商项目章程 | 月度/渠道/品类三维度、RFM 八分层、ABC 与帕累托 |
-
----
-
-## 五、可以展开讲的分析案例
-
-### 案例 ：会员制电商年度经营分析
-
-- **数据规模**：4200 笔订单、800 名会员、30 个 SKU、366 天流量；
-- **五阶段**：M1 数据体检与清洗 → M2 核心指标体系 → M3 RFM 用户分层 → M4 商品与流量 → M5 结论页；
-- **当前进度**：**M1 已完成**（清洗后有效订单与 GMV 可复现），M2~M5 正按 `analysis_1.py` 中的验收标准逐段实现；
-- **已定口径**：GMV 只计"已完成"订单；客单价分母只用有效单；RFM 快照日 2024-12-31。
-
----
-
-## 六、运行环境
-
-| 项 | 值 |
+| 项目 | 说明 |
 |---|---|
-| Python | 3.10 |
-| 核心库 | numpy 1.26.4 / pandas 2.1.3 / matplotlib 3.7.1 |
-| 辅助库 | seaborn 0.13.2 / openpyxl 3.1.2 |
-| IDE | PyCharm |
+| 分析周期 | 2024-01-01 ~ 2024-12-31 |
+| 数据规模 | 4,200 笔订单、800 名注册客户、30 个商品、366 天流量记录 |
+| 有效样本 | 已完成订单 3,593 笔，覆盖 652 名有成交客户 |
+| 数据说明 | 模拟生成的业务数据（固定随机种子，可复现） |
+
+**数据集**
+
+| 文件 | 粒度 | 行数 | 关键字段 |
+|---|---|---:|---|
+| `mall_data/mall_orders.csv` | 订单行（事实表） | 4,200 | order_id、order_date、customer_id、product_id、quantity、unit_price、discount_rate、channel、status |
+| `mall_data/mall_products.csv` | 商品 | 30 | product_id、product_name、category、cost、list_price |
+| `mall_data/mall_customers.csv` | 客户 | 800 | customer_id、register_date、city、age、gender、member_level |
+| `mall_data/web_traffic.csv` | 天 | 366 | date、pv、uv、orders、gmv |
+| `mall_data/data_dictionary.md` | — | — | 字段口径与业务设定 |
+
+## 分析目标
+
+1. 建立可信的**指标口径**（GMV、订单数、客单价、客户数），剔除退货与未付款，避免口径混用；
+2. 看清**时间 × 渠道 × 品类**三个维度的经营表现，定位大促峰值与结构差异；
+3. 用 **RFM + 消费贡献分层**识别高价值客户，量化头部客户的贡献；
+4. 用 **ABC 分类**判断品类集中度，指导资源投入；
+5. 用**流量—下单转化率**判断增长来自流量还是转化。
+
+## 分析过程
+
+1. **数据清洗**：`discount_rate` 180 个空值按「未打折」填 0；`order_date` / `date` 转 `datetime`；仅保留 `status == "已完成"` 订单；订单表左连接商品表补充品类与成本，派生 `amount`、`profit`。
+2. **经营 KPI**：按月度、渠道、品类聚合 GMV / 订单数 / 客单价，计算月度 GMV 环比增长量与增长率；月度表再与流量表按 `pv`、`uv` 关联。
+3. **RFM 与消费分层**：R = 距 2024-12-31 的最后下单天数；F = 有效订单数；M = 累计消费金额；三档切分（R 30/90 天、F 20/80 次、M 2,000/10,000 元）；再按客户消费占比 `qcut` 分为 A/B/C/D 四层并做帕累托验证。
+4. **品类 ABC 分类**：以品类 GMV 占全年 GMV 的比例划分 A（≥15%）/ B（10%–15%）/ C（<10%）。
+5. **流量转化分析**：`web_traffic` 按自然月汇总 PV / UV / 下单数，计算月度转化率 `orders / uv` 并排序取前三。
+
+## 核心结论
+
+- **全年 GMV 146.24 万元**，共 3,593 单，客单价 **407.01 元**。
+- **大促驱动明显**：11 月 GMV 37.11 万（环比 **+347.79%**），6 月 26.34 万（环比 **+170.22%**），两个月合计贡献全年约 **43.4%** 的 GMV。
+- **渠道**：天猫贡献 36.1% GMV 居首，京东 26.4%、抖音 25.0%、私域 12.6%；**私域客单价最高（419.26 元）**但订单量最少。
+- **品类集中**：数码（35.7%）+ 服饰（25.7%）合计占 **61.3%**，划为 A 类；美妆、家居为 B 类；图书、食品合计不足 10%，为 C 类。
+- **客户价值高度倾斜**：A 类 25% 的客户（163 人）贡献了 **69.64%** 的 GMV；各层人数 A 163 / B 163 / C 228 / D 98。
+- **转化率稳定在 2.5% 左右**：全年下单/UV ≈ **2.54%**，6 月（2.73%）与 11 月（2.61%）为高峰，与大促节奏一致，增长主要来自大促期间的转化提升而非流量扩容。
+
+## 产出文件与保存位置
+
+| 分析环节 | 结果文件（相对 `Mall_data_analysis/`） | 内容 |
+|---|---|---|
+| 数据清洗 | `mall_data_clean/data_clean.csv` | 已完成订单明细 + 商品维度（3,593 行 × 15 列） |
+| 经营 KPI · 月度 | `kpi/month_kpi.csv` | 月度 GMV、订单数、客单价、PV/UV、环比增长量与增长率 |
+| 经营 KPI · 渠道 | `kpi/channel_kpi.csv` | 各渠道 GMV、订单数、客单价、平台复购数 |
+| 经营 KPI · 品类 | `kpi/category_kpi.csv` | 各品类 GMV、订单数、客单价、毛利空间 |
+| 客户价值 · RFM | `RFM/customer_RFM.csv` | RFM 完整明细（含 last_order_date、频次、金额、档位） |
+| 客户价值 · 打分 | `RFM/customer_RFM_clear.csv` | 精简打分表（customer_id、R、F、M） |
+| 客户价值 · 分层 | `ABC_Classify/classify_by_customer.csv` | 消费金额、占年度 GMV 比例、A/B/C/D 层级 |
+| 品类 ABC 分类 | `ABC_Classify/classify_by_category.csv` | 品类年度 GMV、占比、ABC 分类 |
+| 流量转化分析 | `conversion_rate/monthly_conversion_rate.csv` | 月度 PV、UV、下单数、GMV、月度转化率 |
+
+> 口径：GMV 仅统计「已完成」订单（`Σ quantity × unit_price`）；订单数按订单笔数；客户数按 `customer_id` 去重；流量表与订单表为两套快照，分别用于转化率与经营 KPI，不交叉加总。
+
+---
+
+# 项目二 · 城市天气数据可视化分析
+
+## 项目简介
+
+基于福州、上海、北京 3 座城市 2024 年全年逐日天气数据（1,098 行 × 28 列，无缺失），用 Matplotlib 3×3 九宫格把气温、降水、湿度、天气类型、月度气温矩阵等放到同一张图里做城市间横向对比。
+
+| 项目 | 说明 |
+|---|---|
+| 分析对象 | 福州（Fuzhou）、上海（Shanghai）、北京（Beijing） |
+| 时间范围 | 2024-01-01 ~ 2024-12-31（闰年 366 天） |
+| 数据规模 | 3 城 × 366 天 = 1,098 行、28 列，无缺失值 |
+| 数据说明 | 带季节周期的随机模型模拟生成（固定随机种子 42），量级贴近真实气候，**不具真实气象含义，不可用于真实气候结论** |
+
+**数据字段**
+
+| 分组 | 字段 | 范围 / 取值 |
+|---|---|---|
+| 维度 | `date`、`city`、`season`、`month`、`day_of_year`、`weekday`、`is_weekend`、`weather_type` | 3 城；7 类天气（Sunny / Partly Cloudy / Overcast / 三档 Rain / Thunderstorm） |
+| 气温（℃） | `temp_avg`、`temp_max`、`temp_min`、`temp_range`、`apparent_temp` | 日均 −6.2 ~ 34.7 |
+| 降水 / 湿度 | `precipitation`、`precip_probability`、`humidity`、`cloud_cover` | 降水 0 ~ 42.1 mm；湿度 27% ~ 99% |
+| 气压 / 风 | `pressure`、`wind_speed`、`wind_direction` | 991 ~ 1028 hPa；2.5 ~ 50.8 km/h |
+| 天文 / 空气 | `sunshine_hours`、`daylight_hours`、`sunrise`、`sunset`、`uv_index`、`visibility`、`aqi`、`pm25` | AQI 12 ~ 188 |
+
+## 分析目标
+
+1. 用 9 个子图覆盖**折线 + 填充、多线、柱状、直方图、散点、箱线、水平条形、热力图**等常见图型，把 28 列天气数据中关键维度全部可视化；
+2. 在多城市对比中回答三个问题：**冷暖差异、降水节律差异、湿度与气温的关系**；
+3. 形成一张版式统一、配色一致、可直接复用的统计图成果。
+
+## 分析过程
+
+1. `pd.read_csv(..., parse_dates=["date"])` 解析日期，按 `city` 拆出三城子表并按日期排序；
+2. 定义 `monthly_agg()`：按 `to_period("M")` 分组求 `temp_avg` 均值，转回时间戳作为折线 X 轴；
+3. `plt.subplots(3, 3, figsize=(20, 15), constrained_layout=True)` 建九宫格，`axes.ravel()` 拉平为一维依次绘制；
+4. 用 `pivot_table` 生成「季节 × 城市」「月份 × 城市」「城市 × 月份」三张透视表，分别驱动分组柱状图、月度柱状图与热力图；
+5. 统一配色（福州 `#2E86AB`、上海 `#F18F01`、北京 `#A23B72`）、标题字号与图例，`fig.suptitle` 加总标题后 `savefig(dpi=180)` 保存成图。
+
+## 图表说明（`各城市天气参数统计图.png`，3×3）
+
+| # | 位置 | 图型 | 数据 / 口径 |
+|---|---|---|---|
+| 1 | 行 1 左 | 折线 + 区间填充 | 福州逐日 `temp_min ~ temp_max` 区间 + `temp_avg` 均值线 |
+| 2 | 行 1 中 | 多线折线 | 三城 `temp_avg` 按月中位数均值，带圆点标记 |
+| 3 | 行 1 右 | 分组柱状图 | 季节 × 城市 降水总量（sum） |
+| 4 | 行 2 左 | 直方图 + 均值线 | 福州 `temp_avg`，30 分箱，虚线标注年均 20.2℃ |
+| 5 | 行 2 中 | 分组散点 | 三城逐日 `temp_avg` × `humidity`，按城市着色 |
+| 6 | 行 2 右 | 分组柱状图 | 月份 × 城市 降水总量（sum） |
+| 7 | 行 3 左 | 箱线图 | 12 个月气温分布（`patch_artist`，隐藏离群点） |
+| 8 | 行 3 中 | 水平条形图 | 福州 `weather_type` 计数，按数量降序 |
+| 9 | 行 3 右 | 热力图 + colorbar | 城市 × 月份 `temp_avg` 均值矩阵（`RdYlBu_r`） |
+
+## 核心结论
+
+**1️⃣ 纬度决定冷暖：年均温 福州 20.2℃ > 上海 17.3℃ > 北京 12.8%，越往北季节振幅越大**
+
+| 城市 | 年均温 | 最冷月均温 | 最热月均温 | 年振幅 | 昼夜温差均值 |
+|---|---:|---:|---:|---:|---:|
+| 福州 | 20.2℃ | 1 月 11.6℃ | 7 月 29.4℃ | 17.8℃ | 5.7℃ |
+| 上海 | 17.3℃ | 1 月 5.6℃ | 8 月 29.4℃ | 23.8℃ | 5.3℃ |
+| 北京 | 12.8℃ | 1 月 −0.3℃ | 7 月 27.1℃ | 27.4℃ | 7.7℃ |
+
+- 1 月福州与北京月均温相差 **11.9℃**，7—8 月三城几乎追平（27 ~ 29℃）——**冬季南北差异远大于夏季**；
+- 北京年振幅是福州的 1.5 倍、昼夜温差最大（7.7℃），大陆性特征明显；福州全年月均温都在 10℃ 以上。
+
+**2️⃣ 雨热同期、南湿北干：年降水 福州 935 mm > 上海 818 mm > 北京 471 mm，季节分配完全不同**
+
+| 城市 | 年降水 | 春季 | 夏季 | 秋季 | 冬季 | 雨日数 |
+|---|---:|---:|---:|---:|---:|---:|
+| 福州 | 935 mm | **323（34.5%）** | 293 | 71 | 248 | 126 天 |
+| 上海 | 818 mm | 204 | **268（32.8%）** | 149 | 197 | 125 天 |
+| 北京 | 471 mm | 121 | **225（47.8%）** | 95 | **30（6.4%）** | 73 天 |
+
+- 北京降水高度集中在夏季（近一半），冬季几乎无雨；福州、上海四季有雨，冬季仍分别有 248 mm、197 mm；
+- 福州、上海雨日超过 125 天（约占全年 1/3），北京仅 73 天——南方多绵绵细雨，北京多集中降水。
+
+**3️⃣ 湿度与气温呈明显负相关：气温越高、相对湿度越低**
+
+- 相关系数（`temp_avg` 与 `humidity`）：**北京 −0.82、上海 −0.78、福州 −0.68**；
+- 年均湿度 福州 79.1% > 上海 76.5% > 北京 55.9%，散点图中三城明显分层：福州落在高湿区，北京落在低湿区。
+
+**4️⃣ 福州天气以多云为主，雨天占三分之一**
+
+- Partly Cloudy 155 天（42.4%）居首，Sunny 62 天（16.9%），Overcast 23 天；
+- 降雨类（小雨 62 + 中雨 43 + 大雨 16 + 雷阵雨 5）共 **126 天、占 34.4%**，与雨日数完全吻合；雷阵雨仅 5 天。
+
+**5️⃣ 热力图与箱线图互相印证：全年气温单峰分布，7—8 月为峰值**
+
+- 三城同步在 6—8 月进入 24℃ 以上高温区（深红），1—2 月为全年低谷（深蓝）；
+- 箱线图中位数由 1 月约 6℃ 逐月升至 7—8 月 28℃ 上下后对称回落，2 月与 11 月箱体最长（月内波动大）；
+- 直方图显示福州气温集中在 13 ~ 30℃，均值 20.2℃，极端值天数少。
+
+## 产出文件与保存位置
+
+| 文件（相对 `weather_for_plt/`） | 说明 |
+|---|---|
+| `各城市天气参数统计图.png` | **图表成果**：3×3 九宫格统计图（约 3600×2700 px，dpi=180） |
+| `plt_weather.ipynb` | 全部分析与绘图代码 |
+| `weather_data.csv` | 原始数据（1,098 行 × 28 列） |
+| `generate_weather_data.py` | 数据生成脚本（改 `SEED` / `CITIES` 可重新生成） |
+| `README.md` | 本说明（项目集 README） |
+
+---
+
+## 📁 目录结构
+
+```
+Data_analysis/
+├── README.md                         # 本文件：两个项目的总览说明
+├── Mall_data_analysis/               # 项目一：线上商城年度经营数据分析
+│   ├── Analysis_mall.ipynb           # 全流程分析代码
+│   ├── mall_data/                    # 原始数据 + 数据字典
+│   ├── mall_data_clean/data_clean.csv
+│   ├── kpi/                          # month_kpi / channel_kpi / category_kpi
+│   ├── RFM/                          # customer_RFM / customer_RFM_clear
+│   ├── ABC_Classify/                 # classify_by_category / classify_by_customer
+│   └── conversion_rate/              # monthly_conversion_rate
+└── weather_for_plt/                  # 项目二：城市天气数据可视化分析
+    ├── plt_weather.ipynb             # 九宫格绘图代码
+    ├── 各城市天气参数统计图.png       # 图表成果
+    ├── weather_data.csv              # 天气数据
+    ├── generate_weather_data.py      # 数据生成脚本
+    └── README.md                     # 项目说明
+```
+
+---
+
+## ⚙️ 复现步骤
+
+1. 安装依赖：`pip install pandas numpy matplotlib jupyter`
+2. **商城项目**：打开 `Mall_data_analysis/Analysis_mall.ipynb`，将第 2 个代码单元的 `Base` 改为本地 `mall_data/` 路径，依次运行全部单元格，结果 CSV 写入各子目录（`utf-8-sig` 编码，Excel 可直接打开）；
+3. **天气项目**：打开 `weather_for_plt/plt_weather.ipynb`，确认 `work_place` 指向本目录，依次运行，图表保存为 `各城市天气参数统计图.png`。
+
+---
+
+## 📐 口径与备注
+
+- **商城**：频次 F 的档位阈值（20 / 80 次）相对当前样本偏宽，多数客户集中在 F0，后续可按复购分布重划；`amount` 按 `quantity × unit_price` 计算，`discount_rate` 已填 0 但未叠加到金额，如需实收口径可乘 `(1 − discount_rate)`。
+- **天气**：子图 4 直方图实际只用福州数据、标题为「各地区年度气温统计」；子图 7 箱线图取全城市数据、标题为「福州各月气温分布」；子图 2 配色与其余子图的 `COLOR_LISTS` 主配色不一致；子图 5、6 的图例文字顺序与城市字母序（北京、福州、上海）不一致导致串位。以上已如实标注，修复后可再对外展示。
+- 两个项目的数据集均为**模拟数据**，用于分析方法与可视化呈现，结论仅在该数据集内成立。

@@ -32,13 +32,13 @@
 
 ## 🧱 数据说明
 
-**维度字段**：`date`（日期）、`city`（城市）、`season`（Season/Winter/Spring/Summer/Autumn）、`month`（1–12）、`day_of_year`、`weekday`、`is_weekend`、`weather_type`（7 类天气：Sunny / Partly Cloudy / Overcast / Light·Moderate·Heavy Rain / Thunderstorm）。
+**维度字段**：`date`（日期）、`city`（城市）、`season`（Winter / Spring / Summer / Autumn）、`month`（1–12）、`day_of_year`、`weekday`、`is_weekend`、`weather_type`（7 类天气：Sunny / Partly Cloudy / Overcast / Light·Moderate·Heavy Rain / Thunderstorm）。
 
 **数值字段**（节选）:
 
 | 分组 | 字段 | 范围 |
 |---|---|---|
-| 气温（℃） | `temp_avg` 日均、`temp_max` / `temp_min` 最高最低、`temp_range` 昼夜温差、`apparent_temp` 体感 | -6.2 ~ 34.7（日均） |
+| 气温（℃） | `temp_avg` 日均、`temp_max` / `temp_min` 最高最低、`temp_range` 昼夜温差、`apparent_temp` 体感 | −6.2 ~ 34.7（日均） |
 | 降水 / 湿度 | `precipitation` 日降水 mm（非雨天为 0）、`precip_probability` 降水概率、`humidity` 相对湿度、`cloud_cover` 云量 | 降水 0 ~ 42.1 mm；湿度 27% ~ 99% |
 | 气压 / 风 | `pressure` 海平面气压、`wind_speed` 风速、`wind_direction` 风向（8 方位） | 991 ~ 1028 hPa；2.5 ~ 50.8 km/h |
 | 天文 / 空气 | `sunshine_hours` 日照、`daylight_hours` 白昼、`sunrise` / `sunset`、`uv_index`、`visibility`、`aqi`、`pm25` | AQI 12 ~ 188 |
@@ -47,27 +47,37 @@
 
 ---
 
+## 🔄 分析过程
+
+1. `pd.read_csv(..., parse_dates=["date"])` 解析日期，按 `city` 拆出三城子表并按日期排序；
+2. 定义 `monthly_agg()`：按 `to_period("M")` 分组求 `temp_avg` 均值，转回时间戳作为折线 X 轴；
+3. `plt.subplots(3, 3, figsize=(20, 15), constrained_layout=True, dpi=180)` 建九宫格，`axes.ravel()` 拉平为一维依次绘制；
+4. 用 `pivot_table` 生成「季节 × 城市」「月份 × 城市」「城市 × 月份」三张透视表，分别驱动分组柱状图、月度柱状图与热力图；
+5. 统一配色（福州 `#2E86AB`、上海 `#F18F01`、北京 `#A23B72`）、标题字号与图例，`fig.suptitle` 加总标题后 `savefig(dpi=180)` 保存成图。
+
+---
+
 ## 🖼️ 产出图表说明（3×3 九宫格）
 
-成果文件：`各城市天气参数统计图.png`。总标题「各城市天气参数统计图(福州,上海,北京)」，9 个子图按行优先排列，城市主配色统一为 福州 `#2E86AB`、上海 `#F18F01`、北京 `#A23B72`。
+成果文件：`各城市天气参数统计图.png`。总标题「各城市天气参数统计图(福州,上海,北京)」，9 个子图按行优先排列。
 
 | # | 位置 | 图型 | 所用数据与口径 | 读图要点 |
 |---|---|---|---|---|
-| 1 | 第 1 行左 | 折线 + 区间填充（`fill_between`） | 福州逐日 `temp_min ~ temp_max` 区间 + `temp_avg` 均值线 | 看全年气温走势与日间波动带宽度 |
-| 2 | 第 1 行中 | 多线折线（按月中位数均值） | 三城 `temp_avg` 按月 `mean`，`marker="o"` | 看三城气候节律差异与南北差距 |
-| 3 | 第 1 行右 | 分组柱状图 | `pivot_table(index=season, columns=city, values=precipitation, aggfunc=sum)` | 看四季降水总量在季节上的分配 |
-| 4 | 第 2 行左 | 直方图 + 均值参考线 | 福州 `temp_avg`，30 个分箱，虚线标注年均 20.2℃ | 看气温分布形态与集中区间 |
-| 5 | 第 2 行中 | 分组散点图 | 三城逐日 `temp_avg` × `humidity`，按城市着色（`s=20, alpha=0.45`） | 看气温与湿度的整体关系及城市聚类 |
-| 6 | 第 2 行右 | 分组柱状图 | `pivot_table(index=month, columns=city, values=precipitation, aggfunc=sum)` | 看三城 12 个月降水逐月高低 |
-| 7 | 第 3 行左 | 箱线图（`boxplot`） | 12 组月度气温分布，`patch_artist` 填充、隐藏离群点 | 看各月中位数、四分位区间与季节跃迁 |
-| 8 | 第 3 行中 | 水平条形图（`barh`） | 福州 `weather_type` 计数，`invert_yaxis` 降序 | 看福州全年天气类型构成 |
-| 9 | 第 3 行右 | 热力图 + colorbar（`imshow`） | 城市 × 月份 `temp_avg` 均值矩阵，`RdYlBu_r` 反转色带 | 一眼看全年「城市 × 月份」温度分布 |
+| 1 | 行 1 左 | 折线 + 区间填充（`fill_between`） | 福州逐日 `temp_min ~ temp_max` 区间 + `temp_avg` 均值线 | 看全年气温走势与日间波动带宽度 |
+| 2 | 行 1 中 | 多线折线 | 三城 `temp_avg` 按月 `mean`，`marker="o"` | 看三城气候节律差异与南北差距 |
+| 3 | 行 1 右 | 分组柱状图 | `pivot_table(index=season, columns=city, values=precipitation, aggfunc=sum)` | 看四季降水总量的季节分配 |
+| 4 | 行 2 左 | 直方图 + 均值参考线 | 福州 `temp_avg`，30 个分箱，虚线标注年均 20.2℃ | 看气温分布形态与集中区间 |
+| 5 | 行 2 中 | 分组散点图 | 三城逐日 `temp_avg` × `humidity`，按城市着色（`s=20, alpha=0.45`） | 看气温与湿度的整体关系及城市聚类 |
+| 6 | 行 2 右 | 分组柱状图 | `pivot_table(index=month, columns=city, values=precipitation, aggfunc=sum)` | 看三城 12 个月降水的逐月高低 |
+| 7 | 行 3 左 | 箱线图（`boxplot`） | 12 组月度气温分布，`patch_artist` 填充、隐藏离群点 | 看各月中位数、四分位区间与季节跃迁 |
+| 8 | 行 3 中 | 水平条形图（`barh`） | 福州 `weather_type` 计数，`invert_yaxis` 降序 | 看福州全年天气类型构成 |
+| 9 | 行 3 右 | 热力图 + colorbar（`imshow`） | 城市 × 月份 `temp_avg` 均值矩阵，`RdYlBu_r` 反转色带 | 一眼看全年「城市 × 月份」温度分布 |
 
 ---
 
 ## 🔍 核心结论
 
-**1️⃣ 纬度决定冷暖：年均温 福州 20.2℃ > 上海 17.3℃ > 北京 12.8℃，且越往北季节振幅越大**
+**1️⃣ 纬度决定冷暖：年均温 福州 20.2℃ > 上海 17.3℃ > 北京 12.8%，越往北季节振幅越大**
 
 | 城市 | 年均温 | 最冷月均温 | 最热月均温 | 年振幅 | 昼夜温差均值 |
 |---|---:|---:|---:|---:|---:|
@@ -75,11 +85,11 @@
 | 上海 | 17.3℃ | 1 月 5.6℃ | 8 月 29.4℃ | 23.8℃ | 5.3℃ |
 | 北京 | 12.8℃ | 1 月 −0.3℃ | 7 月 27.1℃ | 27.4℃ | 7.7℃ |
 
-- 1 月福州与北京月均温差达 **11.9℃**，7—8 月三城几乎追平（27 ~ 29℃）——**冬季南北差异远大于夏季**。
+- 1 月福州与北京月均温相差 **11.9℃**，7—8 月三城几乎追平（27 ~ 29℃）——**冬季南北差异远大于夏季**。
 - 北京年振幅 27.4℃，是福州（17.8℃）的 1.5 倍，且昼夜温差最大（7.7℃），大陆性气候特征明显；上海、福州昼夜温差仅 5℃ 出头。
 - 福州全年月均温都在 10℃ 以上，无真正寒冷月份；北京 12 月—2 月月均温在 0℃ 附近徘徊。
 
-**2️⃣ 雨热同期、南湿北干：三城年降水 福州 935 mm > 上海 818 mm > 北京 471 mm，但季节分配完全不同**
+**2️⃣ 雨热同期、南湿北干：年降水 福州 935 mm > 上海 818 mm > 北京 471 mm，但季节分配完全不同**
 
 | 城市 | 年降水 | 春季 | 夏季 | 秋季 | 冬季 | 雨日数（降水 > 0） |
 |---|---:|---:|---:|---:|---:|---:|
@@ -100,7 +110,7 @@
 **4️⃣ 福州天气以多云为主，雨天占三分之一**
 
 - Partly Cloudy 155 天（42.4%）居首，Sunny 62 天（16.9%），Overcast 23 天；
-- 降雨类（小雨 62 + 中雨 43 + 大雨 16 + 雷阵雨 5）共 **126 天，占 34.4%**，与「雨日数 126 天」完全吻合，数据内部逻辑自洽；
+- 降雨类（小雨 62 + 中雨 43 + 大雨 16 + 雷阵雨 5）共 **126 天、占 34.4%**，与「雨日数 126 天」完全吻合，数据内部逻辑自洽；
 - 雷阵雨仅 5 天，强对流天气占比低。
 
 **5️⃣ 热力图与箱线图相互印证：全年气温呈明显单峰，7—8 月为全年峰值**
