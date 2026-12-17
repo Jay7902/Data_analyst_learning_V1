@@ -18,6 +18,24 @@
 
 ---
 
+## 📦 分析成果与保存位置
+
+每个分析环节的结果都会单独落盘成 CSV，**保存在对应主题的子目录下**（均由 `Analysis_mall.ipynb` 直接导出，`utf-8-sig` 编码，Excel 可直接打开）：
+
+| 分析环节 | 结果文件（相对本目录） | 文件内容 |
+|---|---|---|
+| 数据清洗 | `mall_data_clean/data_clean.csv` | 已完成订单明细 + 商品维度（3,593 行 × 15 列） |
+| 经营 KPI · 月度 | `kpi/month_kpi.csv` | 月度 GMV、订单数、客单价、PV/UV、GMV 环比增长量与增长率 |
+| 经营 KPI · 渠道 | `kpi/channel_kpi.csv` | 各渠道 GMV、订单数、客单价、平台复购数 |
+| 经营 KPI · 品类 | `kpi/category_kpi.csv` | 各品类 GMV、订单数、客单价、毛利空间 |
+| 客户价值 · RFM | `RFM/customer_RFM.csv` | RFM 完整明细（含 last_order_date、频次、金额、R/F/M 档位） |
+| 客户价值 · 打分 | `RFM/customer_RFM_clear.csv` | 精简打分表（customer_id、R、F、M） |
+| 客户价值 · 消费分层 | `ABC_Classify/classify_by_customer.csv` | 每位客户消费金额、占年度 GMV 比例、A/B/C/D 层级 |
+| 品类 ABC 分类 | `ABC_Classify/classify_by_category.csv` | 各品类年度 GMV、占比、ABC 分类 |
+| 流量转化分析 | `conversion_rate/monthly_conversion_rate.csv` | 月度 PV、UV、下单数、GMV、月度转化率 |
+
+---
+
 ## ✨ 核心结论速览
 
 - **全年 GMV 146.24 万元**（已完成订单口径），共 3,593 单，客单价 **407.01 元**。
@@ -68,12 +86,15 @@ flowchart LR
 - `discount_rate` 缺失值按「未打折」填充为 0；
 - `order_date`、`date` 统一转为 `datetime` 类型；
 - 仅保留 `status == "已完成"` 的订单参与经营分析，剔除退货与未付款；
-- 订单表左连接商品表，补充品类与成本信息，派生 `amount`（成交金额）与 `profit`（毛利空间）；
-- 结果落盘为 `mall_data_clean/data_clean.csv`（3,593 行 × 15 列）。
+- 订单表左连接商品表，补充品类与成本信息，派生 `amount`（成交金额）与 `profit`（毛利空间）。
+
+> 📄 **保存结果：** `mall_data_clean/data_clean.csv`（3,593 行 × 15 列，清洗后的已完成订单明细）
 
 ### 2. 经营 KPI
 
-**月度表现**（`kpi/month_kpi.csv`，节选）
+> 📄 **保存结果：** `kpi/month_kpi.csv`（月度）、`kpi/channel_kpi.csv`（渠道）、`kpi/category_kpi.csv`（品类）
+
+**月度表现**（见 `kpi/month_kpi.csv`，下表为节选）
 
 | 月份 | GMV（元） | 订单数 | 客单价（元） | GMV 环比 |
 |---|---:|---:|---:|---:|
@@ -103,7 +124,9 @@ flowchart LR
 
 ### 3. 客户价值分析：RFM 与消费分层
 
-**RFM 三档打分**（`RFM/customer_RFM.csv`，652 名客户）
+> 📄 **保存结果：** `RFM/customer_RFM.csv`（RFM 完整明细）、`RFM/customer_RFM_clear.csv`（打分表：customer_id、R、F、M）、`ABC_Classify/classify_by_customer.csv`（消费占比分层）
+
+**RFM 三档打分**（见 `RFM/customer_RFM.csv` 与 `RFM/customer_RFM_clear.csv`，共 652 名客户）
 
 | 维度 | 口径 | 档位分布 |
 |---|---|---|
@@ -111,7 +134,7 @@ flowchart LR
 | **F**（消费频次） | 有效订单数：≤20 次 / 21–80 次 / >80 次 | F0 627 · F1 24 · F2 1 |
 | **M**（消费金额） | 累计金额：≤2,000 元 / 2,001–10,000 元 / >10,000 元 | M0 440 · M1 193 · M2 19 |
 
-**消费贡献分层**（`ABC_Classify/classify_by_customer.csv`，按消费占比 `qcut` 分位划分）
+**消费贡献分层**（见 `ABC_Classify/classify_by_customer.csv`，按消费占比 `qcut` 分位划分）
 
 | 层级 | 人数 | 占比 | 客户价值定位 |
 |---|---:|---:|---|
@@ -124,7 +147,9 @@ A 类客户合计贡献全年 GMV 的 **69.64%**，符合典型的头部集中�
 
 ### 4. 品类 ABC 分类
 
-以品类 GMV 占全年 GMV 的比例划分 A（≥15%）/ B（10%–15%）/ C（<10%），结果见 `ABC_Classify/classify_by_category.csv`：
+> 📄 **保存结果：** `ABC_Classify/classify_by_category.csv`
+
+以品类 GMV 占全年 GMV 的比例划分 A（≥15%）/ B（10%–15%）/ C（<10%），结果如下：
 
 | 分类 | 品类 | 占比 |
 |---|---|---:|
@@ -134,7 +159,9 @@ A 类客户合计贡献全年 GMV 的 **69.64%**，符合典型的头部集中�
 
 ### 5. 流量转化分析
 
-按自然月汇总 PV / UV / 下单数，计算月度下单转化率 `orders / uv`（`conversion_rate/monthly_conversion_rate.csv`）：
+> 📄 **保存结果：** `conversion_rate/monthly_conversion_rate.csv`
+
+按自然月汇总 PV / UV / 下单数，计算月度下单转化率 `orders / uv`，结果如下：
 
 | 指标 | 数值 |
 |---|---:|

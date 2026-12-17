@@ -1,198 +1,140 @@
-# 天气数据集 · Matplotlib 3×3 练习版
+# 🌦️ 城市天气数据可视化分析（福州 · 上海 · 北京）
 
-一份为「3×3 九宫格」练习准备的模拟天气数据：**3 座城市 × 2024 全年 366 天 = 1098 行，28 列**，20 个数值维度 + 8 个分类维度，足够填满 9 个格子的不同图型。
+> 基于福州、上海、北京 3 座城市 2024 年全年逐日天气数据（1,098 行 × 28 列），使用 Matplotlib 3×3 九宫格将气温、降水、湿度、天气类型等维度放在同一张图中做城市间横向对比，并输出一张可复用的统计图。
 
-> 数据由随机模型模拟生成，量级贴近真实气候，但**不可用于真实气象分析**。
-
----
-
-## 一、文件清单
-
-| 文件 | 说明 |
-| --- | --- |
-| `weather_data.csv` | 主数据，UTF-8 编码，1098 行 × 28 列，无缺失值 |
-| `README.md` | 本说明 |
-| `demo_3x3.py` | **可直接运行的 3×3 完整示例**（9 个格子 = 9 种图型） |
-| `demo_3x3.png` | 上面脚本跑出来的成图，可当目标效果参考 |
-| `generate_weather_data.py` | 数据生成脚本，改 `SEED` 或 `CITIES` 可重新生成 |
+`Python 3` · `pandas` · `NumPy` · `Matplotlib` · `Jupyter Notebook`
 
 ---
 
-## 二、字段说明
+## 📌 项目概览
 
-### 维度字段
-
-| 列名 | 含义 | 类型 | 取值 |
-| --- | --- | --- | --- |
-| `date` | 日期 | 字符串 | 2024-01-01 ~ 2024-12-31（366 天） |
-| `city` | 城市 | 分类 | Fuzhou（福州）/ Shanghai（上海）/ Beijing（北京） |
-| `season` | 季节 | 分类 | Spring / Summer / Autumn / Winter |
-| `month` | 月份 | 整数 | 1 ~ 12 |
-| `day_of_year` | 年内第几天 | 整数 | 1 ~ 366 |
-| `weekday` | 星期 | 分类 | Monday ~ Sunday |
-| `is_weekend` | 是否周末 | 整数 | 0 = 工作日，1 = 周末 |
-| `weather_type` | 天气类型 | 分类 | Sunny / Partly Cloudy / Overcast / Light Rain / Moderate Rain / Heavy Rain / Thunderstorm |
-
-### 温度（℃）
-
-| 列名 | 含义 | 范围 |
-| --- | --- | --- |
-| `temp_max` / `temp_min` | 当日最高 / 最低气温 | -1.7 ~ 37.2 / -10.8 ~ 32.6 |
-| `temp_avg` | 日均气温 | -6.2 ~ 34.7 |
-| `temp_range` | 昼夜温差 | 2.0 ~ 11.7 |
-| `apparent_temp` | 体感温度 | -7.0 ~ 34.9 |
-
-### 降水、湿度、风
-
-| 列名 | 含义 | 范围 |
-| --- | --- | --- |
-| `precipitation` | 日降水量（mm），非雨天为 0 | 0 ~ 42.1 |
-| `precip_probability` | 降水概率（%） | 9 ~ 93 |
-| `humidity` | 相对湿度（%） | 27 ~ 99 |
-| `cloud_cover` | 云量（%） | 1 ~ 100 |
-| `pressure` | 海平面气压（hPa） | 991.3 ~ 1028.4 |
-| `wind_speed` | 风速（km/h） | 2.5 ~ 50.8 |
-| `wind_direction` | 风向 | N / NE / E / SE / S / SW / W / NW |
-
-### 天文与空气质量
-
-| 列名 | 含义 | 范围 |
-| --- | --- | --- |
-| `sunshine_hours` | 实际日照时数 | 0 ~ 14.8 |
-| `daylight_hours` | 理论白昼长度 | 9.2 ~ 14.8 |
-| `sunrise` / `sunset` | 日出 / 日落时刻 | 形如 `06:51` |
-| `uv_index` | 紫外线指数 | 1 ~ 10 |
-| `visibility` | 能见度（km） | 10.8 ~ 35.0 |
-| `aqi` | 空气质量指数 | 12 ~ 188 |
-| `pm25` | PM2.5 浓度（μg/m³） | 4 ~ 118.5 |
-
-### 数据里的三条规律（画图时可验证）
-
-1. **纬度定气温**：北京年振幅最大（1 月 -0.3℃、7 月 27℃），福州最平缓且整体偏暖。
-2. **雨热同期**：福州、上海春夏多雨，北京 7—8 月集中降水，冬季几乎无雨。
-3. **AQI 与季节、风速负相关**：北京冬季最高，风速越大 AQI 越低，下雨会"洗"空气。
+| 项目 | 说明 |
+|---|---|
+| 分析对象 | 福州（Fuzhou）、上海（Shanghai）、北京（Beijing） |
+| 时间范围 | 2024-01-01 ~ 2024-12-31（闰年 366 天） |
+| 数据规模 | 3 城 × 366 天 = 1,098 行，28 列，无缺失值 |
+| 图表产出 | 1 张 3×3 九宫格统计图（9 个子图，9 种图型） |
+| 数据说明 | 由带季节周期的随机模型模拟生成（固定随机种子 42），量级贴近真实气候，**不具真实气象含义，不可用于真实气候结论** |
 
 ---
 
-## 三、快速开始
+## 📦 产出文件与保存位置
 
-```python
-import pandas as pd
-import matplotlib.pyplot as plt
+| 文件（相对本目录） | 说明 |
+|---|---|
+| `plt_weather.ipynb` | 全部分析与绘图代码（读数据 → 聚合 → 9 个子图 → 保存） |
+| `各城市天气参数统计图.png` | **最终图表成果**：3×3 九宫格统计图（约 3600×2700 px，dpi=180） |
+| `weather_data.csv` | 原始数据（1,098 行 × 28 列，UTF-8，无缺失） |
+| `generate_weather_data.py` | 数据生成脚本（改 `SEED` / `CITIES` 可重新生成） |
+| `README.md` | 项目说明 |
 
-plt.rcParams["font.sans-serif"] = ["Microsoft YaHei"]
-plt.rcParams["axes.unicode_minus"] = False
+---
 
-df = pd.read_csv("weather_data.csv", parse_dates=["date"])
+## 🧱 数据说明
 
-print(df.shape)
-print(df.groupby("city")["temp_avg"].mean())
-fz = df[df["city"] == "Fuzhou"]
+**维度字段**：`date`（日期）、`city`（城市）、`season`（Season/Winter/Spring/Summer/Autumn）、`month`（1–12）、`day_of_year`、`weekday`、`is_weekend`、`weather_type`（7 类天气：Sunny / Partly Cloudy / Overcast / Light·Moderate·Heavy Rain / Thunderstorm）。
+
+**数值字段**（节选）:
+
+| 分组 | 字段 | 范围 |
+|---|---|---|
+| 气温（℃） | `temp_avg` 日均、`temp_max` / `temp_min` 最高最低、`temp_range` 昼夜温差、`apparent_temp` 体感 | -6.2 ~ 34.7（日均） |
+| 降水 / 湿度 | `precipitation` 日降水 mm（非雨天为 0）、`precip_probability` 降水概率、`humidity` 相对湿度、`cloud_cover` 云量 | 降水 0 ~ 42.1 mm；湿度 27% ~ 99% |
+| 气压 / 风 | `pressure` 海平面气压、`wind_speed` 风速、`wind_direction` 风向（8 方位） | 991 ~ 1028 hPa；2.5 ~ 50.8 km/h |
+| 天文 / 空气 | `sunshine_hours` 日照、`daylight_hours` 白昼、`sunrise` / `sunset`、`uv_index`、`visibility`、`aqi`、`pm25` | AQI 12 ~ 188 |
+
+**数据质量**：无缺失值、无重复日期；`date` 为字符串，读入时需 `parse_dates=["date"]`；`city`、`season`、`weather_type` 等分类值为英文。
+
+---
+
+## 🖼️ 产出图表说明（3×3 九宫格）
+
+成果文件：`各城市天气参数统计图.png`。总标题「各城市天气参数统计图(福州,上海,北京)」，9 个子图按行优先排列，城市主配色统一为 福州 `#2E86AB`、上海 `#F18F01`、北京 `#A23B72`。
+
+| # | 位置 | 图型 | 所用数据与口径 | 读图要点 |
+|---|---|---|---|---|
+| 1 | 第 1 行左 | 折线 + 区间填充（`fill_between`） | 福州逐日 `temp_min ~ temp_max` 区间 + `temp_avg` 均值线 | 看全年气温走势与日间波动带宽度 |
+| 2 | 第 1 行中 | 多线折线（按月中位数均值） | 三城 `temp_avg` 按月 `mean`，`marker="o"` | 看三城气候节律差异与南北差距 |
+| 3 | 第 1 行右 | 分组柱状图 | `pivot_table(index=season, columns=city, values=precipitation, aggfunc=sum)` | 看四季降水总量在季节上的分配 |
+| 4 | 第 2 行左 | 直方图 + 均值参考线 | 福州 `temp_avg`，30 个分箱，虚线标注年均 20.2℃ | 看气温分布形态与集中区间 |
+| 5 | 第 2 行中 | 分组散点图 | 三城逐日 `temp_avg` × `humidity`，按城市着色（`s=20, alpha=0.45`） | 看气温与湿度的整体关系及城市聚类 |
+| 6 | 第 2 行右 | 分组柱状图 | `pivot_table(index=month, columns=city, values=precipitation, aggfunc=sum)` | 看三城 12 个月降水逐月高低 |
+| 7 | 第 3 行左 | 箱线图（`boxplot`） | 12 组月度气温分布，`patch_artist` 填充、隐藏离群点 | 看各月中位数、四分位区间与季节跃迁 |
+| 8 | 第 3 行中 | 水平条形图（`barh`） | 福州 `weather_type` 计数，`invert_yaxis` 降序 | 看福州全年天气类型构成 |
+| 9 | 第 3 行右 | 热力图 + colorbar（`imshow`） | 城市 × 月份 `temp_avg` 均值矩阵，`RdYlBu_r` 反转色带 | 一眼看全年「城市 × 月份」温度分布 |
+
+---
+
+## 🔍 核心结论
+
+**1️⃣ 纬度决定冷暖：年均温 福州 20.2℃ > 上海 17.3℃ > 北京 12.8℃，且越往北季节振幅越大**
+
+| 城市 | 年均温 | 最冷月均温 | 最热月均温 | 年振幅 | 昼夜温差均值 |
+|---|---:|---:|---:|---:|---:|
+| 福州 | 20.2℃ | 1 月 11.6℃ | 7 月 29.4℃ | 17.8℃ | 5.7℃ |
+| 上海 | 17.3℃ | 1 月 5.6℃ | 8 月 29.4℃ | 23.8℃ | 5.3℃ |
+| 北京 | 12.8℃ | 1 月 −0.3℃ | 7 月 27.1℃ | 27.4℃ | 7.7℃ |
+
+- 1 月福州与北京月均温差达 **11.9℃**，7—8 月三城几乎追平（27 ~ 29℃）——**冬季南北差异远大于夏季**。
+- 北京年振幅 27.4℃，是福州（17.8℃）的 1.5 倍，且昼夜温差最大（7.7℃），大陆性气候特征明显；上海、福州昼夜温差仅 5℃ 出头。
+- 福州全年月均温都在 10℃ 以上，无真正寒冷月份；北京 12 月—2 月月均温在 0℃ 附近徘徊。
+
+**2️⃣ 雨热同期、南湿北干：三城年降水 福州 935 mm > 上海 818 mm > 北京 471 mm，但季节分配完全不同**
+
+| 城市 | 年降水 | 春季 | 夏季 | 秋季 | 冬季 | 雨日数（降水 > 0） |
+|---|---:|---:|---:|---:|---:|---:|
+| 福州 | 935 mm | **323（34.5%）** | 293 | 71 | 248 | 126 天 |
+| 上海 | 818 mm | 204 | **268（32.8%）** | 149 | 197 | 125 天 |
+| 北京 | 471 mm | 121 | **225（47.8%）** | 95 | **30（6.4%）** | 73 天 |
+
+- 北京降水高度集中在夏季（近一半），冬季几乎无雨；福州、上海四季有雨，冬季仍分别有 248 mm、197 mm。
+- 福州、上海雨日数均超过 125 天（约占全年 1/3），北京仅 73 天——**南方多「绵绵细雨」，北京多「集中下大」**。
+- 月度柱状图显示福州、上海 2—6 月与 12 月降水偏高，北京 5—8 月形成明显雨峰；福州 11 月降水仅 2 mm，是全年最干月份。
+
+**3️⃣ 湿度与气温整体呈负相关：气温越高、相对湿度越低**
+
+- 相关系数（`temp_avg` 与 `humidity`）：**北京 −0.82、上海 −0.78、福州 −0.68**，三城均为明显负相关。
+- 年均湿度：福州 79.1% > 上海 76.5% > 北京 55.9%，北京整体最干。
+- 散点图呈现明显的城市分层：福州点多落在高湿区（70% ~ 95%）、北京点落在低湿区（40% ~ 70%），南部湿润、北部干燥一目了然。
+
+**4️⃣ 福州天气以多云为主，雨天占三分之一**
+
+- Partly Cloudy 155 天（42.4%）居首，Sunny 62 天（16.9%），Overcast 23 天；
+- 降雨类（小雨 62 + 中雨 43 + 大雨 16 + 雷阵雨 5）共 **126 天，占 34.4%**，与「雨日数 126 天」完全吻合，数据内部逻辑自洽；
+- 雷阵雨仅 5 天，强对流天气占比低。
+
+**5️⃣ 热力图与箱线图相互印证：全年气温呈明显单峰，7—8 月为全年峰值**
+
+- 热力图显示 3 城同步在 6—8 月进入 24℃ 以上高温区（深红），1—2 月为全年低谷（深蓝）；
+- 箱线图各月中位数从 1 月的 6℃ 左右逐月抬升至 7—8 月的 28℃ 上下，随后对称回落，且 2、11 月箱体较长（月度内波动大）；
+- 结合直方图，福州全年气温集中在 **13 ~ 30℃**，均值 20.2℃，两端极值（<10℃ 或 >30℃）天数较少。
+
+---
+
+## 📐 口径备注（供复核）
+
+- 子图顺序按 `axes.ravel()` 一维索引自左到右、自上而下排列，对应上表 1 ~ 9。
+- 子图 4（直方图）实际只取福州数据绘制，标题写作「各地区年度气温统计」；子图 7（箱线图）取全年全城市数据，标题写作「福州各月气温分布」，二者标题与取数范围不一致。
+- 子图 2 使用 `color_list`（上海、北京配色互换），与其余子图的 `COLOR_LISTS` 主配色不一致；子图 5、6 的图例文字按「福州、上海、北京」写死，而列/分组顺序为城市字母序（北京、福州、上海），图例存在串位。
+- 数据为模拟生成，仅用于可视化与分析方法展示。
+
+---
+
+## ⚙️ 复现步骤
+
+1. 安装依赖：`pip install pandas numpy matplotlib jupyter`
+2. 打开 `plt_weather.ipynb`，确保 `work_place` 指向本目录（用于保存图片），当前为绝对路径，换电脑需修改；
+3. 依次运行全部单元格，图表自动保存为 `各城市天气参数统计图.png`。
+
+---
+
+## 📁 目录结构
+
 ```
-
-英文分类值想换中文再画图：
-
-```python
-cn_weather = {
-    "Sunny": "晴", "Partly Cloudy": "多云", "Overcast": "阴",
-    "Light Rain": "小雨", "Moderate Rain": "中雨",
-    "Heavy Rain": "大雨", "Thunderstorm": "雷阵雨",
-}
-df["weather_cn"] = df["weather_type"].map(cn_weather)
+weather_for_plt/
+├── plt_weather.ipynb            # 全部分析与绘图代码（含 3×3 九宫格）
+├── 各城市天气参数统计图.png      # 图表成果（3×3 九宫格，dpi=180）
+├── weather_data.csv             # 原始数据（1,098 行 × 28 列）
+├── generate_weather_data.py     # 数据生成脚本（固定随机种子 42）
+└── README.md                    # 项目说明
 ```
-
----
-
-## 四、3×3 九宫格方案
-
-### 方案 A：9 个格子 = 9 种图型（推荐）
-
-每个格子只练一种图形，一圈下来 matplotlib 常用图型全覆盖。
-
-```
-① 折线+填充带    ② 柱状（时间序列）   ③ 多线对比
-④ 直方图         ⑤ 散点（分组着色）   ⑥ 箱线图
-⑦ 分组柱状       ⑧ 水平条形+数值标注  ⑨ 热力图+colorbar
-```
-
-| 位置 | 图型 | 用什么数据 | 练到的 API |
-| --- | --- | --- | --- |
-| ① | 折线 + 区间填充 | 福州 `temp_min / temp_max / temp_avg` | `plot`、`fill_between`、`legend` |
-| ② | 柱状图 | 福州逐日 `precipitation` | `bar`、日期轴、`width=1` |
-| ③ | 多线对比 | 三城按月聚合 `temp_avg` | `groupby`、`marker`、`legend` |
-| ④ | 直方图 | 福州 `temp_avg` | `hist`、`bins`、`axvline` 均值线 |
-| ⑤ | 分组散点 | `temp_avg` vs `humidity`，按城市着色 | `scatter`、`alpha`、`s` |
-| ⑥ | 箱线图 | 12 个月的 `temp_avg` | `boxplot`、`patch_artist`、上下须 |
-| ⑦ | 分组柱状 | `pivot_table` 后各月累计降水 | `DataFrame.plot(kind="bar")` |
-| ⑧ | 水平条形 | 福州 `weather_type` 计数 | `barh`、`text` 标注、`invert_yaxis` |
-| ⑨ | 热力图 | 城市 × 月份 平均气温矩阵 | `imshow`、`colorbar`、刻度替换 |
-
-### 方案 B：城市仪表盘
-
-3 行 = 3 座城市，3 列 = 气温 / 降水 / 空气质量，每行讲一座城市的故事。适合练习**同结构子图复用**（一个 `for` 循环画完九格）。
-
----
-
-## 五、模板骨架
-
-```python
-import pandas as pd
-import matplotlib.pyplot as plt
-
-plt.rcParams["font.sans-serif"] = ["Microsoft YaHei"]
-plt.rcParams["axes.unicode_minus"] = False
-plt.rcParams["font.size"] = 10
-
-df = pd.read_csv("weather_data.csv", parse_dates=["date"])
-fz = df[df["city"] == "Fuzhou"].sort_values("date")
-
-fig, axes = plt.subplots(3, 3, figsize=(14, 11), constrained_layout=True)
-axes = axes.ravel()          # 拉平成一维，axes[0] ~ axes[8]
-
-# ① 折线 + 填充带
-axes[0].fill_between(fz["date"], fz["temp_min"], fz["temp_max"],
-                     color="#2E86AB", alpha=0.22)
-axes[0].plot(fz["date"], fz["temp_avg"], color="#1F4E5F", lw=1.1)
-axes[0].set_title("① 福州全年气温")
-axes[0].tick_params(labelsize=8)
-
-# ② 柱状图
-axes[1].bar(fz["date"], fz["precipitation"], width=1.0, color="#4C9F70")
-axes[1].set_title("② 逐日降水量")
-axes[1].tick_params(labelsize=8)
-
-# 其余格子按顺序填，先关掉未用的
-for ax in axes[2:]:
-    ax.axis("off")
-
-fig.suptitle("天气数据 3×3", fontsize=18, fontweight="bold")
-plt.savefig("weather_3x3.png", dpi=150, bbox_inches="tight")
-plt.show()
-```
-
-**9 个格子的完整代码在 `demo_3x3.py` 里**，直接运行即可出图，然后逐个替换成自己的画法。
-
----
-
-## 六、3×3 避坑清单
-
-1. **画布尺寸**：`figsize=(14, 11)` 配 `constrained_layout=True`，比 `tight_layout()` 更适合九宫格，不会反复告警。
-2. **字号分三层**：`suptitle` 18，子图标题 10~11，刻度 7~8。9 个格子共用一个字号一定糊。
-3. **`axes` 是二维数组**，先 `axes = axes.ravel()` 变成一维，按 `axes[0]`~`axes[8]` 顺序取，别写 `axes[0,0]` 写到眼花。
-4. **日期要先 `parse_dates`**，否则 X 轴全是字符串挤成一团。
-5. **城市配色全图统一**：福州 `#2E86AB`、上海 `#E07A5F`、北京 `#81B29A`，九个格子复用同一套。
-6. **箱线图分月**别用 `df.boxplot(by="month")` 不传 `ax`，它会自己开新图；手动用列表 `[df[df.month==m].temp_avg for m in range(1,13)]`。
-7. **热力图**默认 `imshow` 会压缩长宽比，加 `aspect="auto"` 铺满格子。
-8. **保存用 `dpi=150, bbox_inches="tight"`**，14×11 英寸约 2100×1650 像素，写报告够用。
-9. **每格只讲一件事**，一个格子塞三条线以上，九宫格就变成噪音墙。
-
----
-
-## 七、练习节奏
-
-1. 先跑 `demo_3x3.py`，看清楚 9 个格子各要什么效果；
-2. 把 9 个格子逐个改成自己的写法（换城市、换变量、换配色）；
-3. 再挑战方案 B：用 `for` 循环一次生成城市仪表盘；
-4. 有余力把某一格做成放大版成品图，练注释和图例。
-
-改数据：编辑 `generate_weather_data.py` 里的 `SEED` 或 `CITIES` 参数，重新运行即可。
