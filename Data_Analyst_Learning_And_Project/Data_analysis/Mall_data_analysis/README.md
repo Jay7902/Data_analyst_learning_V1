@@ -235,3 +235,4 @@ Mall_data_analysis/
 - 当前 `amount` 按 `quantity × unit_price` 计算，`discount_rate` 已清洗为 0 但未叠加到金额中，如需更精细的实收口径可在 `amount` 中乘以 `(1 − discount_rate)`；
 - 可进一步引入客户生命周期、留存率与品类交叉购买分析，补充渠道 ROI 与营销成本视角。
 
+
