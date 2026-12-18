@@ -50,11 +50,20 @@
 
 ## 分析过程
 
-1. **数据清洗**：`discount_rate` 180 个空值按「未打折」填 0；`order_date` / `date` 转 `datetime`；仅保留 `status == "已完成"` 订单；订单表左连接商品表补充品类与成本，派生 `amount`、`profit`。
-2. **经营 KPI**：按月度、渠道、品类聚合 GMV / 订单数 / 客单价，计算月度 GMV 环比增长量与增长率；月度表再与流量表按 `pv`、`uv` 关联。
-3. **RFM 与消费分层**：R = 距 2024-12-31 的最后下单天数；F = 有效订单数；M = 累计消费金额；三档切分（R 30/90 天、F 20/80 次、M 2,000/10,000 元）；再按客户消费占比 `qcut` 分为 A/B/C/D 四层并做帕累托验证。
-4. **品类 ABC 分类**：以品类 GMV 占全年 GMV 的比例划分 A（≥15%）/ B（10%–15%）/ C（<10%）。
-5. **流量转化分析**：`web_traffic` 按自然月汇总 PV / UV / 下单数，计算月度转化率 `orders / uv` 并排序取前三。
+```mermaid
+flowchart TD
+    A["原始业务数据<br/>mall_orders / mall_products / mall_customers / web_traffic"] --> B["数据清洗<br/>discount_rate 空值填 0；order_date、date 转 datetime<br/>仅保留 status = 已完成订单；订单表左连接商品表"]
+    B --> C["维度补充与指标派生<br/>补充品类与成本字段<br/>派生 amount、profit"]
+    C --> D["经营 KPI<br/>按月度、渠道、品类聚合 GMV、订单数、客单价<br/>计算月度 GMV 环比增长量与增长率<br/>月度表与流量表按 pv、uv 关联"]
+    C --> E["RFM 客户价值分析<br/>R：距 2024-12-31 的最后下单天数<br/>F：有效订单数；M：累计消费金额"]
+    E --> F["客户分层<br/>R/F/M 三档打分（R 30/90 天、F 20/80 次、M 2,000/10,000 元）<br/>按客户消费占比 qcut 分为 A/B/C/D 四层<br/>帕累托验证"]
+    C --> G["品类 ABC 分类<br/>按品类 GMV 占全年 GMV 比例划分<br/>A ≥15%；B 10%–15%；C <10%"]
+    A --> H["流量转化分析<br/>web_traffic 按自然月汇总 PV、UV、下单数<br/>计算月度转化率 orders / uv 并排序取前三"]
+    D --> I["结果落盘<br/>清洗明细与 KPI 结果输出为 CSV"]
+    F --> I
+    G --> I
+    H --> I
+```
 
 ## 核心结论
 
@@ -114,11 +123,17 @@
 
 ## 分析过程
 
-1. `pd.read_csv(..., parse_dates=["date"])` 解析日期，按 `city` 拆出三城子表并按日期排序；
-2. 定义 `monthly_agg()`：按 `to_period("M")` 分组求 `temp_avg` 均值，转回时间戳作为折线 X 轴；
-3. `plt.subplots(3, 3, figsize=(20, 15), constrained_layout=True)` 建九宫格，`axes.ravel()` 拉平为一维依次绘制；
-4. 用 `pivot_table` 生成「季节 × 城市」「月份 × 城市」「城市 × 月份」三张透视表，分别驱动分组柱状图、月度柱状图与热力图；
-5. 统一配色（福州 `#2E86AB`、上海 `#F18F01`、北京 `#A23B72`）、标题字号与图例，`fig.suptitle` 加总标题后 `savefig(dpi=180)` 保存成图。
+```mermaid
+flowchart TD
+    A["天气数据<br/>weather_data.csv：3 城 × 366 天 × 28 列"] --> B["数据读取与预处理<br/>parse_dates 解析 date；按 city 拆出三城子表<br/>并按日期排序"]
+    B --> C["月度聚合<br/>monthly_agg()：按 to_period('M') 分组求 temp_avg 均值<br/>转回时间戳作为折线 X 轴"]
+    B --> D["透视表聚合<br/>pivot_table 生成季节 × 城市、月份 × 城市、城市 × 月份"]
+    C --> E["搭建画布<br/>plt.subplots(3, 3, figsize=(20, 15), constrained_layout=True)<br/>axes.ravel() 拉平为一维依次绘制"]
+    D --> E
+    E --> F["绘制 3×3 九宫格<br/>折线+填充、多线、分组柱状、直方图、散点、箱线、水平条形、热力图"]
+    F --> G["统一视觉风格<br/>福州 #2E86AB、上海 #F18F01、北京 #A23B72<br/>统一标题字号与图例，fig.suptitle 添加总标题"]
+    G --> H["成果保存<br/>savefig(dpi=180) 输出 各城市天气参数统计图.png"]
+```
 
 ## 图表说明（`各城市天气参数统计图.png`，3×3）
 
@@ -213,7 +228,7 @@ Data_analysis/
 
 1. 安装依赖：`pip install pandas numpy matplotlib jupyter`
 2. **电商项目**：打开 `Mall_data_analysis/Analysis_mall.ipynb`，将第 2 个代码单元的 `Base` 改为本地 `mall_data/` 路径，依次运行全部单元格，结果 CSV 写入各子目录（`utf-8-sig` 编码，Excel 可直接打开）；
-3. **天气项目**：打开 `weather_for_plt/plt_weather.ipynb`，确认 `work_place` 指向本目录，依次运行，图表保存为 `各城市天气参数统计图.png`。
+3. **天气项目**：打开 `weather_for_plt/plt_weather.ipynb`，确认 `work_place` 指向本目录，依次运行。
 
 ---
 
