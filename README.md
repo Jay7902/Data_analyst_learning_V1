@@ -51,18 +51,35 @@
 ## 分析过程
 
 ```mermaid
-flowchart TD
-    A["原始业务数据<br/>mall_orders / mall_products / mall_customers / web_traffic"] --> B["数据清洗<br/>discount_rate 空值填 0；order_date、date 转 datetime<br/>仅保留 status = 已完成订单；订单表左连接商品表"]
-    B --> C["维度补充与指标派生<br/>补充品类与成本字段<br/>派生 amount、profit"]
-    C --> D["经营 KPI<br/>按月度、渠道、品类聚合 GMV、订单数、客单价<br/>计算月度 GMV 环比增长量与增长率<br/>月度表与流量表按 pv、uv 关联"]
-    C --> E["RFM 客户价值分析<br/>R：距 2024-12-31 的最后下单天数<br/>F：有效订单数；M：累计消费金额"]
-    E --> F["客户分层<br/>R/F/M 三档打分（R 30/90 天、F 20/80 次、M 2,000/10,000 元）<br/>按客户消费占比 qcut 分为 A/B/C/D 四层<br/>帕累托验证"]
-    C --> G["品类 ABC 分类<br/>按品类 GMV 占全年 GMV 比例划分<br/>A ≥15%；B 10%–15%；C <10%"]
-    A --> H["流量转化分析<br/>web_traffic 按自然月汇总 PV、UV、下单数<br/>计算月度转化率 orders / uv 并排序取前三"]
-    D --> I["结果落盘<br/>清洗明细与 KPI 结果输出为 CSV"]
+%%{init: {"flowchart": {"wrappingWidth": 420}}}%%
+flowchart LR
+    A(["📥 原始业务数据<br/>订单 · 商品<br/>客户 · 流量"])
+    B("🧹 清洗与派生<br/>缺失填充<br/>类型转换<br/>状态过滤 · 表关联<br/>派生金额与毛利")
+    D("📈 经营 KPI<br/>月度 · 渠道 · 品类<br/>GMV · 客单价<br/>环比增长")
+    E("👥 RFM 客户分层<br/>R 最近 · F 频次<br/>M 金额 · 三档打分<br/>→ A/B/C/D 四层")
+    F("📦 品类 ABC 分类<br/>按 GMV 占比分档")
+    G("🔁 流量转化分析<br/>月度 PV / UV<br/>下单数 · 转化率<br/>= orders / uv")
+    I(["📄 结果落盘<br/>9 份结果 CSV<br/>（明细 + KPI）"])
+
+    A --> B
+    B --> D
+    B --> E
+    B --> F
+    A --> G
+    D --> I
+    E --> I
     F --> I
     G --> I
-    H --> I
+
+    classDef raw fill:#E0F2FE,stroke:#0EA5E9,stroke-width:1.5px,color:#0C4A6E
+    classDef step fill:#F8FAFC,stroke:#94A3B8,stroke-width:1.5px,color:#1E293B
+    classDef core fill:#EDE9FE,stroke:#8B5CF6,stroke-width:1.5px,color:#4C1D95
+    classDef out fill:#FEF3C7,stroke:#F59E0B,stroke-width:1.5px,color:#78350F
+    class A raw
+    class B step
+    class D,E,F,G core
+    class I out
+    linkStyle default stroke:#94A3B8,stroke-width:1.5px
 ```
 
 ## 核心结论
@@ -124,15 +141,25 @@ flowchart TD
 ## 分析过程
 
 ```mermaid
-flowchart TD
-    A["天气数据<br/>weather_data.csv：3 城 × 366 天 × 28 列"] --> B["数据读取与预处理<br/>parse_dates 解析 date；按 city 拆出三城子表<br/>并按日期排序"]
-    B --> C["月度聚合<br/>monthly_agg()：按 to_period('M') 分组求 temp_avg 均值<br/>转回时间戳作为折线 X 轴"]
-    B --> D["透视表聚合<br/>pivot_table 生成季节 × 城市、月份 × 城市、城市 × 月份"]
-    C --> E["搭建画布<br/>plt.subplots(3, 3, figsize=(20, 15), constrained_layout=True)<br/>axes.ravel() 拉平为一维依次绘制"]
-    D --> E
-    E --> F["绘制 3×3 九宫格<br/>折线+填充、多线、分组柱状、直方图、散点、箱线、水平条形、热力图"]
-    F --> G["统一视觉风格<br/>福州 #2E86AB、上海 #F18F01、北京 #A23B72<br/>统一标题字号与图例，fig.suptitle 添加总标题"]
-    G --> H["成果保存<br/>savefig(dpi=180) 输出 各城市天气参数统计图.png"]
+%%{init: {"flowchart": {"wrappingWidth": 420}}}%%
+flowchart LR
+    A(["🌤️ 天气数据<br/>weather_data.csv<br/>3 城 × 366 天<br/>28 个字段"])
+    B("🧹 读取与聚合<br/>解析日期 · 分城<br/>月度均值 · 透视表")
+    C("🎨 搭建 3×3 画布<br/>subplots(3, 3)<br/>axes.ravel()<br/>依次绘制")
+    D("📉 绘制九宫格<br/>折线·柱状·直方图<br/>散点·箱线·热力图")
+    E(["✨ 统一风格<br/>城市配色 · 标题<br/>图例 · 字号统一<br/>导出 统计图.png"])
+
+    A --> B --> C --> D --> E
+
+    classDef raw fill:#E0F2FE,stroke:#0EA5E9,stroke-width:1.5px,color:#0C4A6E
+    classDef step fill:#F8FAFC,stroke:#94A3B8,stroke-width:1.5px,color:#1E293B
+    classDef core fill:#EDE9FE,stroke:#8B5CF6,stroke-width:1.5px,color:#4C1D95
+    classDef out fill:#FEF3C7,stroke:#F59E0B,stroke-width:1.5px,color:#78350F
+    class A raw
+    class B,C step
+    class D core
+    class E out
+    linkStyle default stroke:#94A3B8,stroke-width:1.5px
 ```
 
 ## 图表说明（`各城市天气参数统计图.png`，3×3）
